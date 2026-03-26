@@ -43,7 +43,7 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 -   **Java JDK 17** or later
 -   **Maven 3.8** or later
--   **MySQL Server** or another relational database
+-   **MySQL 
 
 ### Installation & Setup
 
