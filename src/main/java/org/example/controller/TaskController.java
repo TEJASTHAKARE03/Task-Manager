@@ -44,6 +44,12 @@ public class TaskController {
         return service.getTaskById(id);
     }
 
+    // ✅ UPDATE
+    @PutMapping("/{id}")
+    public TaskResponseDTO updateTask(@PathVariable int id, @Valid @RequestBody TaskRequestDTO dto) {
+        return service.updateTask(id, dto);
+    }
+
     // ✅ DELETE
     @DeleteMapping("/{id}")
     public void delete(@PathVariable int id) {

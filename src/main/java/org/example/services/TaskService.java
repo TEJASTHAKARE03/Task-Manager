@@ -7,9 +7,7 @@ import org.example.mapper.TaskMapper;
 import org.example.repository.TaskRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,8 +34,23 @@ public class TaskService {
     }
 
     public TaskResponseDTO getTaskById(int id) {
-        TaskDetails task = repo.findById(id).orElse(null);
-        return task != null ? TaskMapper.toDTO(task) : null;
+        TaskDetails task = repo.findById(id).orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+        return TaskMapper.toDTO(task);
+    }
+
+    public TaskResponseDTO updateTask(int id, TaskRequestDTO dto) {
+        TaskDetails existingTask = repo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+
+        // Update fields from DTO
+        existingTask.setTitle(dto.getTitle());
+        existingTask.setDescription(dto.getDescription());
+        existingTask.setDeadline(dto.getDeadline());
+        existingTask.setPriority(dto.getPriority());
+        existingTask.setStatus(dto.getStatus());
+
+        TaskDetails updatedTask = repo.save(existingTask);
+        return TaskMapper.toDTO(updatedTask);
     }
 
     public List<TaskResponseDTO> searchByTitle(String title) {
@@ -48,6 +61,9 @@ public class TaskService {
     }
 
     public void delete(int id) {
+        if (!repo.existsById(id)) {
+            throw new RuntimeException("Task not found with id: " + id);
+        }
         repo.deleteById(id);
     }
 
@@ -57,7 +73,6 @@ public class TaskService {
                 .map(TaskMapper::toDTO)
                 .collect(Collectors.toList());
     }
-
 
     public Page<TaskResponseDTO> getAllTasks(Pageable pageable) {
         return repo.findAll(pageable)
